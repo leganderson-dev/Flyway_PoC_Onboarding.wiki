@@ -1,5 +1,8 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
 
+[Step by Step video following this Wiki](https://redgate.zoom.us/rec/share/l9nXXnlcI-u55Zt6kMjLRJGL9dzA-3Vh-sQ_9FZAbaWmwduqfgScoDhin0WrfPhq.emd0lk0FCoC0NHyp?startTime=1655128182000)
+
+
 # 1. Prerequisites
 > Install a Git client ([Git](https://git-scm.com/downloads), [GitHub Desktop](https://circleci.com/integrations/github), [Sourcetree](https://www.sourcetreeapp.com/))
 
