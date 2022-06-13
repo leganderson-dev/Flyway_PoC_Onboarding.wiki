@@ -1,6 +1,6 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
 
-# 1. Prerequisite
+# 1. Prerequisites
 > Install a Git client ([Git](https://git-scm.com/downloads), [GitHub Desktop](https://circleci.com/integrations/github), [Sourcetree](https://www.sourcetreeapp.com/))
 
 > Determine what CICD system (Azure DevOps, Jenkins, GitLab...) your organization uses.
@@ -24,7 +24,7 @@ Download and Install 'Flyway Desktop', from the 'Version Control and Deployment 
 [In SSMS, create the databases that will be used in the PoC, link to example](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/blob/main/SQL%20Scripts/CreatePoCDatabases.sql)
 
 **Step 2.4**
-* Create a new project in your CICD system    -    I've called mine Flyway_PoC (You will notice that I dont like spaces in the naming convention 😬)
+* Create a new project in your CICD system    -    I've called mine Flyway_PoC (Later on this name will be referred as a pipeline variable, if you want to use a different name, take note of it)
 * Clone (copy) your remote repository into your local development workspace (i.e. your laptop)
 
 # 3. Create your Flyway database Project
@@ -35,7 +35,7 @@ Open Flyway Desktop
 Create a New Project
 > Project location: _file location that you cloned your repository to_
 
-> Project name: _any meaningful name, usually the name of you database_
+> Project name: _any meaningful name, usually the name of your database_
 
 > Database engine: _we will use SQL Server_
 
@@ -43,7 +43,7 @@ Create a New Project
 Link Development database to the project
 > This is the database that we (as developers) will use to make and validate our changes, before those get committed to source control
 
-> If you have used our script to generate the PoC databases (Prep 3), we will link the WidgetDev database
+> If you have used our script to generate the PoC databases (Prep 3), we will link the Widget_Dev database
 
 **Step 3.4**
 Create your 'Schema Model'
@@ -65,13 +65,13 @@ Set up the shadow database
 Create the Baseline
 > Click on 'Create Baseline' and then on 'Connect to Database'
 
-> We will use WidgetStaging DB to create the baseline script
+> We will use Widget_Staging DB to create the baseline script
 
 > Save the baseline file
 
 > The baseline is a file that represents your production database. It contains the 'create statement' for all its objects
 
-> No changes are made to the database when creating the baseline, so when onboarding an actual project it is OK to point it to production or a copy of it that is the same schema version.
+> No changes are made to the database when creating the baseline, so when onboarding an actual project, it is OK to point it to production or a copy of it that is the same schema version.
 
 **Step 3.7**
 Commit and Push changes to Repository
@@ -259,4 +259,4 @@ Cross your fingers
 
 > 7.8 Click into your Release Pipeline and 'Create Release'
 
-7.9 Validate that the changes you have made were successfully deployed to Staging
+> 7.9 Validate that the changes you have made were successfully deployed to Staging
