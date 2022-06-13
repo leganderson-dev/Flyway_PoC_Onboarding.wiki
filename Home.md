@@ -24,8 +24,8 @@ Download and Install 'Flyway Desktop', from the 'Version Control and Deployment 
 [In SSMS, create the databases that will be used in the PoC, link to example](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/blob/main/SQL%20Scripts/CreatePoCDatabases.sql)
 
 **Step 2.4**
-* Create a new project in your CICD system    -    I've called mine Flyway_PoC (You will notice that I dont like spaces in the naming convetion 😬)
-* Clone (copy) your remote repository into your local development workspace (ie your laptop)
+* Create a new project in your CICD system    -    I've called mine Flyway_PoC (You will notice that I dont like spaces in the naming convention 😬)
+* Clone (copy) your remote repository into your local development workspace (i.e. your laptop)
 
 # 3. Create your Flyway database Project
 **Step 3.1**
@@ -35,7 +35,7 @@ Open Flyway Desktop
 Create a New Project
 > Project location: _file location that you cloned your repository to_
 
-> Project name: _any meaninful name, usually the name of you database_
+> Project name: _any meaningful name, usually the name of you database_
 
 > Database engine: _we will use SQL Server_
 
@@ -47,11 +47,11 @@ Link Development database to the project
 
 **Step 3.4**
 Create your 'Schema Model'
-> When we create a new DB project, the first comparisson will prompt you to save all existing database objects into your schema model, thus creating a file representation of your database
+> When we create a new DB project, the first comparison will prompt you to save all existing database objects into your schema model, thus creating a file representation of your database
 
 > Select all objects and click 'save to project'
 
-> Future comparissons will only show the objects that are different from your model
+> Future comparisons will only show the objects that are different from your model
 
 **Step 3.5**
 Set up the shadow database
@@ -80,7 +80,7 @@ Commit and Push changes to Repository
 ![image](https://user-images.githubusercontent.com/61766198/173267939-a9b15133-fd77-4fc0-8733-aa02e5ac685d.png)
 
 
-> Click on the 'Commit changes' button, or alternativelly go to the 'Version Control' tab in order to do it.
+> Click on the 'Commit changes' button, or alternatively go to the 'Version Control' tab in order to do it.
 
 > Write a relevant comment and press 'Commit'
 
@@ -137,7 +137,7 @@ Create a build validation task
 **Step 5.4**
 Edit the 'Command Line' Task
 
-> Re-name your task to something relevant, ie. 'Build Validation Process' 
+> Re-name your task to something relevant, i.e. 'Build Validation Process' 
 
 > Paste the following into the script section:
 
@@ -167,7 +167,7 @@ Create Pipeline Variables
 > 3. var_password / `your password`
 > 4. var_servername / `name of the server hosting the build DB`
 > 5. var_trustcertificate / `trustservercertificate=true`
-> 6. var_username / `'user connecting/MAking changes to the DB'`
+> 6. var_username / `user connecting/Making changes to the DB`
 
 ![image](https://user-images.githubusercontent.com/61766198/173346708-621abdef-5b58-4150-a284-7a70c2baa9aa.png)
 
@@ -177,3 +177,86 @@ Cross your fingers
 **Step 5.8**
 Save and Queue
 
+
+# 6. Create and Configure a Release Pipeline
+**Step 6.1**
+Click on 'Releases' and 'New Pipeline'
+
+**Step 6.2**
+Click on 'Empty Job'
+
+**Step 6.3**
+Click on the 'Artifacts' box and 'Add' your CI pipeline from the dropdown
+
+**Step 6.4**
+Click on the 'Stage 1' box and rename it to 'Staging' (or anything else more relevant to you)
+
+**Step 6.5**
+Create the Staging tasks
+
+> Click on the '1 job, 0 task' link
+
+> On the 'Agent Job' section, select the appropriate 'Agent Pool'
+
+> Add ('+') the 'Command Line' task twice
+
+**Step 6.6**
+Configure a Staging task that creates a DryRun script
+
+> Re-name the first task to something relevant, i.e. 'Create Deployment Script (Dryrun)'
+
+> Paste the following code into the 'script' box
+`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations -dryRunOutput="$(Reportpath)\Staging\$(Release.ReleaseName)_dryrun.sql"  $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
+
+**Step 6.7**
+Configure a Staging task that deploy changes to the Staging DB
+
+> Re-name the first task to something relevant, i.e. 'Deploy to Staging DB'
+
+> Paste the following code into the 'script' box
+
+`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
+
+**Step 6.8**
+Create Pipeline Variables
+
+> Add the following pipeline variables
+
+> _name / value_
+> 1. var_baselineonmigrate / `-baselineOnMigrate=true`
+> 2. var_buildpipelinename / `Flyway_PoC-CI`
+> 3. var_password / `your password`
+> 4. var_reportpath / `Path to a folder that will hold the dryrun script`
+> 5. var_securitysettings / `trustservercertificate=true;integratedSecurity=true`
+> 6. var_servername / `name of the server hosting the build DB`
+> 7. var_stagingDB / `database=Widget_Staging`
+> 8. var_username / `-user=redgate`
+
+![image](https://user-images.githubusercontent.com/61766198/173359483-19a4937e-8dac-4803-873e-ba9b5b6fc779.png)
+
+**Step 6.9**
+Cross your fingers
+
+**Step 6.10**
+'Save' and 'Release'
+
+# 7. Validate de process end-to-end
+
+
+> 7.1. In SSMS, Make a change to the dev database
+
+> 7.2. In Flyway, go the 'Schema Model' tab and 'refresh' your project
+
+> 7.3. Save your changes to the schema model
+
+> 7.4. 'Generate migrations' for the changes you have made
+
+> 7.5. 'Commit' and 'Push' changes to the remote repo
+
+> 7.6. Go to your repo and check both the 'schema model' and 'migrations' folders to make sure your changes are as expected
+
+> 7.7 Click into your CI pipeline and 'Run Pipeline'
+
+> 7.8 Click into your Release Pipeline and 'Create Release'
+
+7.9 Validate that the changes you have made were successfully deployed to Staging
