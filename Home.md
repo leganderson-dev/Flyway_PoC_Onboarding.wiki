@@ -4,8 +4,7 @@ Welcome to the Flyway_PoC_Onboarding wiki!
 Install a Git client ([Git](https://git-scm.com/downloads), [GitHub Desktop](https://circleci.com/integrations/github), [Sourcetree](https://www.sourcetreeapp.com/))
 
 Create a Project in you CICD system (Azure DevOps, Jenkins, GitLab...)
-I'll be using AzureDevOps (ADO) in this Demo, but the processes and steps used in this demo would work in any setup.
-[If your organization dont have a CICD system, ADO offers a free tier](https://docs.microsoft.com/en-us/azure/devops/server/download/azuredevopsserver?view=azure-devops)
+I'll be using AzureDevOps (ADO) in this Demo, but the processes and steps used here would work in any setup 😉.[If your organization dont have a CICD system, ADO offers a free tier](https://docs.microsoft.com/en-us/azure/devops/server/download/azuredevopsserver?view=azure-devops)
 
 
 
