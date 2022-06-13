@@ -4,7 +4,9 @@ Welcome to the Flyway_PoC_Onboarding wiki!
 Install a Git client ([Git](https://git-scm.com/downloads), [GitHub Desktop](https://circleci.com/integrations/github), [Sourcetree](https://www.sourcetreeapp.com/))
 
 Create a Project in you CICD system (Azure DevOps, Jenkins, GitLab...)
-I'll be using AzureDevOps (ADO) in this Demo, but the processes and steps used here would work in any setup 😉.[If your organization dont have a CICD system, ADO offers a free tier](https://docs.microsoft.com/en-us/azure/devops/server/download/azuredevopsserver?view=azure-devops)
+I'll be using AzureDevOps (ADO) in this Demo, but the processes and steps used here would work in any setup 😉.
+
+[If your organization dont have a CICD system, ADO offers a free tier](https://docs.microsoft.com/en-us/azure/devops/server/download/azuredevopsserver?view=azure-devops)
 
 
 
@@ -21,4 +23,4 @@ Download and Install 'Flyway Desktop', from the 'Version Control and Deployment 
 [In SSMS, create the databases that will be used in the PoC, link to example](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/blob/main/SQL%20Scripts/CreatePoCDatabases.sql)
 
 # **Step 4**
-Create a Flyway Database Project
+Clone (copy) your remote repository into your local development workspace (ie your laptop)
