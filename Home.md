@@ -166,8 +166,8 @@ Create Pipeline Variables
 > 2. var_integratedSecurity / `integratedSecurity=true`
 > 3. var_password / `your password`
 > 4. var_servername / `name of the server hosting the build DB`
-> 5. var_trustcertificate / trustservercertificate=true
-> 6. var_username / 'user connecting/MAking changes to the DB'
+> 5. var_trustcertificate / `trustservercertificate=true`
+> 6. var_username / `'user connecting/MAking changes to the DB'`
 
 ![image](https://user-images.githubusercontent.com/61766198/173346708-621abdef-5b58-4150-a284-7a70c2baa9aa.png)
 
