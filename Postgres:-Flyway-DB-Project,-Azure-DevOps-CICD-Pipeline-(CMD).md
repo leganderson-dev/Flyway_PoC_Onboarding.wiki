@@ -1,8 +1,18 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
-If you are following this steps and you are new to Flyway and Azure DevOps, I recommend using the same names as in this doco.
-If you are naming it differently, please keep an eye on the scripts and variables, as they will be different.
+
+If you are following this steps and you are new to Flyway and Azure DevOps, I recommend using the same db, variable and property names as in this doco.
+If you are naming those differently, please keep an eye on the scripts and variables, as they will need to be modified.
 
 [To be  updated](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
+
+NOTE: At the time of the recording of this video, the schema model capability for postgres was in Beta.
+To enable it, on the developer's machine:
+
+> open 'environment variables'
+
+> add a 'system variable'
+
+> variable name: `FLYWAY_DESKTOP_RG_COMPARE` | variable value: `true`
 
 
 # 1. Prerequisites
@@ -39,7 +49,7 @@ Create the databases needed for the PoC
 
 [Download DVD Rental Sample Database](https://www.postgresqltutorial.com/wp-content/uploads/2019/05/dvdrental.zip)
 
-**Step 2.4**
+**Step 2.5**
 > Create a new project in your CICD system    -    `Postgres_DVDRental` 
 
 > Clone (copy) your remote repository into your local development workspace (i.e. your laptop)
@@ -158,9 +168,9 @@ Edit the 'Command Line' Task
 
 > Paste the following into the script section:
 
-`flyway clean migrate info -url=jdbc:sqlserver://$(var_servername);$(var_buildDB);$(var_trustcertificate);$(var_integratedSecurity) -locations=filesystem:$(Build.Repository.LocalPath)/*/migrations -user=$(var_username) -password=$(var_password)`
+`flyway clean migrate info $(var_schemas) -url=jdbc:postgresql://$(var_servername)/$(var_buildDB) -locations=filesystem:$(Build.Repository.LocalPath)/*/migrations -user=$(var_username) -password=$(var_password)`
 
-![image](https://user-images.githubusercontent.com/61766198/173345988-c1d138b2-b5d7-4bb8-aa0c-17f6f485680c.png)
+![image](https://user-images.githubusercontent.com/61766198/173788276-374daa02-6838-4651-b322-2226b1cfe2b6.png)
 
 **Step 5.5**
 Edit the 'Publish Artifact' task
@@ -171,7 +181,7 @@ Edit the 'Publish Artifact' task
 
 > Rename the 'Artifact Name'
 
-> BuildArtifact
+> `BuildArtifact`
 
 **Step 5.6**
 Create Pipeline Variables
@@ -179,14 +189,13 @@ Create Pipeline Variables
 > Add the following pipeline variables
 
 > _name / value_
-> 1. var_buildDB / `database=widget_build`
-> 2. var_integratedSecurity / `integratedSecurity=true`
-> 3. var_password / `your password`
-> 4. var_servername / `name of the server hosting the build DB`
-> 5. var_trustcertificate / `trustservercertificate=true`
-> 6. var_username / `user connecting/Making changes to the DB`
+> 1. var_buildDB | `dvdrental_build` # Name of your build database
+> 2. var_schemas | `-schemas=public` # Name of the schema
+> 3. var_password | `your password` 
+> 4. var_servername | `localhost:5432` # server_name:port
+> 5. var_username | `postgres` 
 
-![image](https://user-images.githubusercontent.com/61766198/173346708-621abdef-5b58-4150-a284-7a70c2baa9aa.png)
+![image](https://user-images.githubusercontent.com/61766198/173790578-6559ae60-fcc8-4a98-bca6-5c87ef42a4c5.png)
 
 **Step 5.7**
 Cross your fingers
@@ -206,7 +215,7 @@ Click on 'Empty Job'
 Click on the 'Artifacts' box and 'Add' your CI pipeline from the dropdown
 
 **Step 6.4**
-Click on the 'Stage 1' box and rename it to 'Staging' (or anything else more relevant to you)
+Click on the 'Stage 1' box and rename it to 'QA' (or anything more relevant to you)
 
 **Step 6.5**
 Create the Staging tasks
@@ -215,39 +224,72 @@ Create the Staging tasks
 
 > On the 'Agent Job' section, select the appropriate 'Agent Pool'
 
-> Add ('+') the 'Command Line' task twice
+> Add ('+') a 'Command Line' task
 
 **Step 6.6**
-Configure a Staging task that creates a DryRun script
+Configure a QA deployment task
 
-> Re-name the first task to something relevant, i.e. 'Create Deployment Script (Dryrun)'
+> Re-name the first task to something relevant, i.e. `Deploy changes to QA database`
 
 > Paste the following code into the 'script' box
-`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations -dryRunOutput="$(Reportpath)\Staging\$(Release.ReleaseName)_dryrun.sql"  $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
+`flyway info migrate info $(var_schemas) -url=jdbc:postgresql://$(var_servername)/$(var_QADB) -locations=filesystem:"$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations" -user=$(var_username) -password=$(var_password) $(var_baselineonmigrate)`
 
 **Step 6.7**
-Configure a Staging task that deploy changes to the Staging DB
+Configure a Prod jobs and tasks
 
-> Re-name the first task to something relevant, i.e. 'Deploy to Staging DB'
+> Add a new 'Stage', with an 'Empty job'
+
+> Rename it to `Production`
+
+> Edit the job
+
+> Add (+) a new 'Command Line' task
 
 > Paste the following code into the 'script' box
 
-`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
+`flyway migrate $(var_schemas) -url=jdbc:postgresql://$(var_servername)/$(var_prodDB) -locations=filesystem:"$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations" -dryRunOutput="$(var_Reportpath)\$(Release.ReleaseName)_dryrun.sql" -user=$(var_username) -password=$(var_password) $(var_baselineonmigrate) `
 
-**Step 6.8**
+**Step 6.9**
+Add a 'Manual Intervantion' step
+
+> 'Add an agentless job'
+
+![image](https://user-images.githubusercontent.com/61766198/173794147-0ec612c2-c148-42cf-89e0-8cdffc5b7171.png)
+
+> Add (+) a 'Manual intervention' task
+
+> Write a message i.e. Please review deployment script $(var_Reportpath)
+
+**Step 6.10**
+Create Production deployment task
+
+> 'Add an Agent Job'
+
+> Ajust the 'Agent Pool' accordingly 
+
+> Add (+) a new 'Command Line' task
+
+> Rename it to `Release changes to Production database`
+
+> Paste the following code into the 'script' box
+`flyway info migrate info $(var_schemas) -url=jdbc:postgresql://$(var_servername)/$(var_prodDB) -locations=filesystem:"$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations" -user=$(var_username) -password=$(var_password) $(var_baselineonmigrate)`
+
+**Step 6.11**
 Create Pipeline Variables
 
 > Add the following pipeline variables
 
 > _name / value_
-> 1. var_baselineonmigrate / `-baselineOnMigrate=true`
-> 2. var_buildpipelinename / `Flyway_PoC-CI`
-> 3. var_password / `your password`
-> 4. var_reportpath / `Path to a folder that will hold the dryrun script`
-> 5. var_securitysettings / `trustservercertificate=true;integratedSecurity=true`
-> 6. var_servername / `name of the server hosting the build DB`
-> 7. var_stagingDB / `database=Widget_Staging`
-> 8. var_username / `-user=redgate`
+> 1. var_baselineonmigrate | `-baselineOnMigrate=true` # Creates the Flyway_history table when deploying to an existing db for the first time
+> 2. var_buildpipelinename | `Postgres_DVDRental-CI` # Name of the CI pipeline
+> 3. var_password | `your password` 
+> 4. var_servername | `localhost:5432` # server_name:port
+> 5. var_username | `postgres` 
+> 6. var_prodDB | `DVDRental` # name of the prod DB
+> 7. var_QADB | `DVDRental_QA` # name of the QA DB
+> 8. var_Reportpath | # File directory to where the pre-prod SQL script will be created
+> 9. var_schemas | `-schemas=public` # Name of the schema
+
 
 ![image](https://user-images.githubusercontent.com/61766198/173359483-19a4937e-8dac-4803-873e-ba9b5b6fc779.png)
 
