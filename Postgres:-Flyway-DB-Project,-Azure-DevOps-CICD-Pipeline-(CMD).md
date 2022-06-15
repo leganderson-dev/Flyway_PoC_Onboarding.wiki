@@ -302,7 +302,7 @@ Cross your fingers
 # 7. Validate de process end-to-end
 
 
-> 7.1. In SSMS, Make a change to the dev database
+> 7.1. In your preferred IDE, Make changes to the dev database
 
 > 7.2. In Flyway, go the 'Schema Model' tab and 'refresh' your project
 
@@ -318,4 +318,11 @@ Cross your fingers
 
 > 7.8 Click into your Release Pipeline and 'Create Release'
 
-> 7.9 Validate that the changes you have made were successfully deployed to Staging
+> 7.9 Validate that the changes you have made were successfully deployed to the QA DB
+
+> 7.10 Review your migrations sctipt
+
+> 7.11 Approve the release
+
+> 7.12 Validate that the changes you have made were successfully deployed to the Production DB
+
