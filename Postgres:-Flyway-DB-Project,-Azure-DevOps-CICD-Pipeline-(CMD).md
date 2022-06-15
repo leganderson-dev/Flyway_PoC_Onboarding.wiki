@@ -1,4 +1,6 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
+If you are following this steps and you are new to Flyway and Azure DevOps, I recommend using the same names as in this doco.
+If you are naming it differently, please keep an eye on the scripts and variables, as they will be different.
 
 [To be  updated](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
 
@@ -23,18 +25,24 @@ Download and Install 'Flyway Desktop', from the 'Version Control and Deployment 
 
 **Step 2.3**
 Create the databases needed for the PoC
-> Shadow (empty schema)
-> Build (empty schema)
-> Dev
-> QA
-> Prod
+
+> Shadow (empty schema) | `dvdrental_shadow`
+
+> Build (empty schema) | `dvdrental_build`
+
+> Dev | `DVDRental_Dev`
+
+> QA | `DVDRental_QA`
+
+> Prod | `DVDRental`
 
 
 [Download DVD Rental Sample Database](https://www.postgresqltutorial.com/wp-content/uploads/2019/05/dvdrental.zip)
 
 **Step 2.4**
-* Create a new project in your CICD system    -    I've called mine Flyway_PoC (Later on this name will be referred as a pipeline variable, if you want to use a different name, take note of it)
-* Clone (copy) your remote repository into your local development workspace (i.e. your laptop)
+> Create a new project in your CICD system    -    `Postgres_DVDRental` 
+
+> Clone (copy) your remote repository into your local development workspace (i.e. your laptop)
 
 # 3. Create your Flyway database Project
 **Step 3.1**
@@ -44,15 +52,15 @@ Open Flyway Desktop
 Create a New Project
 > Project location: _file location that you cloned your repository to_
 
-> Project name: _any meaningful name, usually the name of your database_
+> Project name: _any meaningful name, usually the name of your database_ | `DVDRental `
 
-> Database engine: _we will use SQL Server_
+> Database engine: `PostgreSQL`
 
 **Step 3.3**
 Link Development database to the project
 > This is the database that we (as developers) will use to make and validate our changes, before those get committed to source control
 
-> We will use the Widget_Dev database
+> We will use the `DVDRental_Dev` database
 
 **Step 3.4**
 Create your 'Schema Model'
@@ -66,7 +74,7 @@ Create your 'Schema Model'
 Set up the shadow database
 > Click on 'Generate Migrations' and then in 'Set up Shadow Database'
 
-> We will link the Widget_Shadow database
+> We will link the `dvdrental_shadow` database
 
 > [Learn more about Shadow Databases](https://documentation.red-gate.com/fd/shadow-database-or-shadow-schema-138347147.html)
 
@@ -97,7 +105,7 @@ Commit and Push changes to Repository
 
 # 4. Validate your project
 
-> 4.1. In SSMS, Make a change to the dev database
+> 4.1. In your preferred IDE, Make a change to the dev database
 
 > 4.2. In Flyway, go the 'Schema Model' tab and 'refresh' your project
 
