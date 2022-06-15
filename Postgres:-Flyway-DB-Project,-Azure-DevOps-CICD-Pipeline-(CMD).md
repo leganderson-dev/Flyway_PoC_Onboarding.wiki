@@ -1,6 +1,6 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
 
-[Step by Step video following this Wiki](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
+[To be  updated](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
 
 
 # 1. Prerequisites
@@ -21,10 +21,16 @@ Welcome to the Flyway_PoC_Onboarding wiki!
 Download and Install 'Flyway Desktop', from the 'Version Control and Deployment Automation' option
 ![image](https://user-images.githubusercontent.com/61766198/173260012-ffb31e1a-636d-44aa-991c-d149cf2f7772.png)
 
-![image](https://user-images.githubusercontent.com/61766198/173260631-49e42e62-3c5d-490a-9170-fec7fb7a0c17.png)
-
 **Step 2.3**
-[In SSMS, create the databases that will be used in the PoC, link to example](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/blob/main/SQL%20Scripts/CreatePoCDatabases.sql)
+Create the databases needed for the PoC
+> Shadow (empty schema)
+> Build (empty schema)
+> Dev
+> QA
+> Prod
+
+
+[Download DVD Rental Sample Database](https://www.postgresqltutorial.com/wp-content/uploads/2019/05/dvdrental.zip)
 
 **Step 2.4**
 * Create a new project in your CICD system    -    I've called mine Flyway_PoC (Later on this name will be referred as a pipeline variable, if you want to use a different name, take note of it)
