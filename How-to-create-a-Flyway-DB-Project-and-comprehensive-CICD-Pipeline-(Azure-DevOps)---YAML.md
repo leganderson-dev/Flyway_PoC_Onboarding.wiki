@@ -103,163 +103,64 @@ Commit and Push changes to Repository
 
 > 4.6. Go to your repo and check both the 'schema model' and 'migrations' folders to make sure your changes are as expected
 
-# 5. Create and Configure a CI pipeline (using Classic Editor)
+# 5. Create and Configure a CI pipeline (using YAML)
 **Step 5.1** 
+Copy (commit/push) the following YAML file to your remote repo
+
+[azure-pipelines.yml](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/tree/main/YAML)
+
+**Step 5.2**
 Create a new pipeline
 > Click on 'Pipelines' and 'New Pipeline'
 
-> Click on 'Use the Classic Editor'
+> Click on 'Azure Repos Git'
 
-> 'Continue'
+> 'Select your repo'
 
-> 'Empty Job'
+> 'Existing Azure Pipelines YAML file'
 
-**Step 5.2**
-Select / Configure an 'Agent Pool'
-> If your organization already uses ADO, select an 'Agent Pool' that will have access to the servers/databases that we want to deploy to
+> drop down and select your `azure-pipelines.yml`
 
-> If your organization does not have an agent, we will need to create/configure one
-
-> [More on Azure Pipeline Agents](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/agents?view=azure-devops&tabs=browser)
-
-> [Creating a Self-Hosted Agent](https://docs.microsoft.com/en-us/azure/devops/pipelines/agents/v2-windows?view=azure-devops#permissions)
-
-> [Wiki to Step-by-Step](https://github.com/leganderson-dev/Flyway_PoC_Onboarding/wiki/Step-by-Step-create-a-self-Hosted-Agent)
+> 'Save
+![image](https://user-images.githubusercontent.com/61766198/174106855-ae00b414-368f-4b0d-a01c-1978c9f52bd6.png)
+    
 
 **Step 5.3**
-Create a build validation task
+Change the necessary variables within the YAML file
 
-> Click on '+' to add a new task to your job
+> variables like pool (agent pool), paths, environment specific values...will need to be modified accordingly within the 'variables' section of each stage
 
-> On the search bar, type 'Command line', click and add the 'command line' task
+> The YAML file contains a Build, Staging and Production stages
 
-> Click on '+' to add a new task to your job
-
-> On the search bar, type 'Publish build Artifacts', click and add the 'Publish build Artifacts' task
 
 **Step 5.4**
-Edit the 'Command Line' Task
-
-> Re-name your task to something relevant, i.e. 'Build Validation Process' 
-
-> Paste the following into the script section:
-
-`flyway clean migrate info -url=jdbc:sqlserver://$(var_servername);$(var_buildDB);$(var_trustcertificate);$(var_integratedSecurity) -locations=filesystem:$(Build.Repository.LocalPath)/*/migrations -user=$(var_username) -password=$(var_password)`
-
-![image](https://user-images.githubusercontent.com/61766198/173345988-c1d138b2-b5d7-4bb8-aa0c-17f6f485680c.png)
+Cross your fingers, in the case of errors, please review the variables within YAML
 
 **Step 5.5**
-Edit the 'Publish Artifact' task
-
-> Paste the following into the 'Path to Publish'
-
-`$(Build.Repository.LocalPath)/`
-
-> Rename the 'Artifact Name'
-
-> BuildArtifact
-
-**Step 5.6**
-Create Pipeline Variables
-
-> Add the following pipeline variables
-
-> _name / value_
-> 1. var_buildDB / `database=widget_build`
-> 2. var_integratedSecurity / `integratedSecurity=true`
-> 3. var_password / `your password`
-> 4. var_servername / `name of the server hosting the build DB`
-> 5. var_trustcertificate / `trustservercertificate=true`
-> 6. var_username / `user connecting/Making changes to the DB`
-
-![image](https://user-images.githubusercontent.com/61766198/173346708-621abdef-5b58-4150-a284-7a70c2baa9aa.png)
-
-**Step 5.7**
-Cross your fingers
-
-**Step 5.8**
-Save and Queue
+Run a pipeline job
 
 
-# 6. Create and Configure a Release Pipeline
-**Step 6.1**
-Click on 'Releases' and 'New Pipeline'
-
-**Step 6.2**
-Click on 'Empty Job'
-
-**Step 6.3**
-Click on the 'Artifacts' box and 'Add' your CI pipeline from the dropdown
-
-**Step 6.4**
-Click on the 'Stage 1' box and rename it to 'Staging' (or anything else more relevant to you)
-
-**Step 6.5**
-Create the Staging tasks
-
-> Click on the '1 job, 0 task' link
-
-> On the 'Agent Job' section, select the appropriate 'Agent Pool'
-
-> Add ('+') the 'Command Line' task twice
-
-**Step 6.6**
-Configure a Staging task that creates a DryRun script
-
-> Re-name the first task to something relevant, i.e. 'Create Deployment Script (Dryrun)'
-
-> Paste the following code into the 'script' box
-`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations -dryRunOutput="$(Reportpath)\Staging\$(Release.ReleaseName)_dryrun.sql"  $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
-
-**Step 6.7**
-Configure a Staging task that deploy changes to the Staging DB
-
-> Re-name the first task to something relevant, i.e. 'Deploy to Staging DB'
-
-> Paste the following code into the 'script' box
-
-`flyway migrate -url=jdbc:sqlserver://$(var_servername);$(var_stagingDB);$(var_securitysettings) -locations=filesystem:$(System.DefaultWorkingDirectory)\_$(var_buildpipelinename)\BuildArtifact\*\migrations $(var_baselineonmigrate) $(var_username) -password=$(var_password)`
-
-**Step 6.8**
-Create Pipeline Variables
-
-> Add the following pipeline variables
-
-> _name / value_
-> 1. var_baselineonmigrate / `-baselineOnMigrate=true`
-> 2. var_buildpipelinename / `Flyway_PoC-CI`
-> 3. var_password / `your password`
-> 4. var_reportpath / `Path to a folder that will hold the dryrun script`
-> 5. var_securitysettings / `trustservercertificate=true;integratedSecurity=true`
-> 6. var_servername / `name of the server hosting the build DB`
-> 7. var_stagingDB / `database=Widget_Staging`
-> 8. var_username / `-user=redgate`
-
-![image](https://user-images.githubusercontent.com/61766198/173359483-19a4937e-8dac-4803-873e-ba9b5b6fc779.png)
-
-**Step 6.9**
-Cross your fingers
-
-**Step 6.10**
-'Save' and 'Release'
-
-# 7. Validate de process end-to-end
+# 6. Validate de process end-to-end
 
 
-> 7.1. In SSMS, Make a change to the dev database
+> 6.1. In SSMS, Make a change to the dev database
 
-> 7.2. In Flyway, go the 'Schema Model' tab and 'refresh' your project
+> 6.2. In Flyway, go the 'Schema Model' tab and 'refresh' your project
 
-> 7.3. Save your changes to the schema model
+> 6.3. Save your changes to the schema model
 
-> 7.4. 'Generate migrations' for the changes you have made
+> 6.4. 'Generate migrations' for the changes you have made
 
-> 7.5. 'Commit' and 'Push' changes to the remote repo
+> 6.5. 'Commit' and 'Push' changes to the remote repo
 
-> 7.6. Go to your repo and check both the 'schema model' and 'migrations' folders to make sure your changes are as expected
+> 6.6. Go to your repo and check both the 'schema model' and 'migrations' folders to make sure your changes are as expected
 
-> 7.7 Click into your CI pipeline and 'Run Pipeline'
+> 6.7 Changes to the main branch will automatically trigger the pipeline job to run
 
-> 7.8 Click into your Release Pipeline and 'Create Release'
+> 6.8 Validate that the changes you have made were successfully built and deployed to Staging
 
-> 7.9 Validate that the changes you have made were successfully deployed to Staging
+> 6.9 Review release artifacts (change report, code analysis, migration script)
+
+> 6.10 'Approve' Prod release
+
+> 6.11 Validate that changes got deployed to the production DB
