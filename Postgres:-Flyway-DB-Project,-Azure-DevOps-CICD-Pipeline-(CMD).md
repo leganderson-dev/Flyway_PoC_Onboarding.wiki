@@ -3,7 +3,7 @@ Welcome to the Flyway_PoC_Onboarding wiki!
 If you are following this steps and you are new to Flyway and Azure DevOps, I recommend using the same db, variable and property names as in this doco.
 If you are naming those differently, please keep an eye on the scripts and variables, as they will need to be modified.
 
-[To be  updated](https://redgate.zoom.us/rec/share/Dhe3w9g7ig73yzoz10VD6DkEY21l621b_DgOWn1hTm3EDSTWOmeNfHi0bjJ0CbrC.iTPwdoPpuqNAoeD_)
+[Step by Step video following this Wiki](https://redgate.zoom.us/rec/share/Dhe3w9g7ig73yzoz10VD6DkEY21l621b_DgOWn1hTm3EDSTWOmeNfHi0bjJ0CbrC.iTPwdoPpuqNAoeD_)
 
 NOTE: At the time of the recording of this video, the schema model capability for postgres was in Beta.
 To enable it, on the developer's machine:
