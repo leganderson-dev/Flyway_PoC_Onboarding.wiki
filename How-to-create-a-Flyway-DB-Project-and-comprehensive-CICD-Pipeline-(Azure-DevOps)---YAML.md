@@ -1,6 +1,6 @@
 Welcome to the Flyway_PoC_Onboarding wiki!
 
-[Step by Step video following this Wiki](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
+[Incorrect URL](https://redgate.zoom.us/rec/share/BEsG4PapZYZsV97fzwFAWoBjH44j5tWRUq8nuhTT8d_PxQ4CSXub6h1sgT_tLbRB.SywY2h3yhh0hHabY)
 
 
 # 1. Prerequisites
